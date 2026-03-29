@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Streamly Clean</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<h1>Movie Recommendation System</h1>
+
+<input type="text" id="movieInput" placeholder="Enter movie name">
+<button onclick="recommendMovie()">Recommend</button>
+
+<div id="results" class="grid"></div>
+<script>
+function recommendMovie() {
+    const movie = document.getElementById("movieInput").value;
+
+    fetch(`/recommend?movie=${movie}`)
+        .then(res => res.json())
+        .then(data => {
+            const results = document.getElementById("results");
+            results.innerHTML = "";
+
+            if (data.length === 0) {
+                results.innerHTML = "<p>No recommendations found</p>";
+                return;
+            }
+
+            data.forEach(movie => {
+                const card = document.createElement("div");
+                card.className = "card";
+
+                card.innerHTML = `
+                    ${movie.poster ? 
+                        `<img src="${movie.poster}" />` 
+                        : 
+                        `<div class="no-image">No Image</div>`
+                    }
+                    <h3>${movie.title}</h3>
+                `;
+
+                results.appendChild(card);
+            });
+        });
+}
+</script>
+
+</body>
+</html>
